@@ -1,5 +1,3 @@
-"""Warstwa integracji Python <-> CLIPS (clipspy)."""
-
 from __future__ import annotations
 
 import re
@@ -8,12 +6,10 @@ from typing import Any
 
 import clips
 
-
 SYMBOL_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 
 
 class ClipsService:
-    """Ładuje bazę wiedzy i prowadzi pojedynczą sesję wnioskowania."""
 
     CLIPS_FILES = (
         "clips/data/templates.clp",
@@ -29,9 +25,6 @@ class ClipsService:
         for relative_path in self.CLIPS_FILES:
             self.env.load(str(self.base_dir / relative_path))
 
-    # ------------------------------------------------------------------
-    # Sterowanie sesją
-    # ------------------------------------------------------------------
     def start(self) -> None:
         self.env.reset()
         self.env.run()
@@ -79,17 +72,12 @@ class ClipsService:
         self._validate_symbol(attribute, "attribute")
 
         self.retract_asks()
-        self.env.assert_string(
-            f"(skip (qid {qid}) (attribute {attribute}))"
-        )
+        self.env.assert_string(f"(skip (qid {qid}) (attribute {attribute}))")
         self.env.run()
 
     def has_any_answer(self) -> bool:
         return bool(self._facts("answer"))
 
-    # ------------------------------------------------------------------
-    # Odczyt stanu
-    # ------------------------------------------------------------------
     def current_question(self) -> dict[str, Any] | None:
         asks = self._facts("ask")
         if not asks:
@@ -136,9 +124,6 @@ class ClipsService:
         for fact in self._facts("ask"):
             fact.retract()
 
-    # ------------------------------------------------------------------
-    # Pomocnicze
-    # ------------------------------------------------------------------
     def _facts(self, template_name: str) -> list[Any]:
         return list(self.env.find_template(template_name).facts())
 
@@ -146,6 +131,5 @@ class ClipsService:
     def _validate_symbol(value: str, name: str) -> None:
         if not SYMBOL_RE.fullmatch(value):
             raise ValueError(
-                f"{name}={value!r} nie jest poprawnym symbolem CLIPS "
-                "w tej aplikacji"
+                f"{name}={value!r} nie jest poprawnym symbolem CLIPS " "w tej aplikacji"
             )

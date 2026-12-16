@@ -1,5 +1,3 @@
-"""Okienkowy interfejs Tkinter dla systemu eksperckiego."""
-
 from __future__ import annotations
 
 import tkinter as tk
@@ -10,21 +8,20 @@ from tkinter.scrolledtext import ScrolledText
 from app.clips_service import ClipsService
 from app.json_loader import load_movies, load_question_catalog
 
-
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 # Catppuccin Latte palette
-BG = "#dce0e8"          # Crust
-CARD = "#eff1f5"        # Base
-PRIMARY = "#8839ef"     # Mauve
+BG = "#dce0e8"  # Crust
+CARD = "#eff1f5"  # Base
+PRIMARY = "#8839ef"  # Mauve
 PRIMARY_HOVER = "#7287fd"  # Lavender
-PRIMARY_DARK = "#1e66f5"   # Blue
-ACCENT = "#ea76cb"      # Pink
-TEXT = "#4c4f69"        # Text
-MUTED = "#6c6f85"       # Subtext0
-BORDER = "#bcc0cc"      # Surface1
-SELECT = "#e6e9ef"      # Mantle
-SURFACE = "#ccd0da"     # Surface0
+PRIMARY_DARK = "#1e66f5"  # Blue
+ACCENT = "#ea76cb"  # Pink
+TEXT = "#4c4f69"  # Text
+MUTED = "#6c6f85"  # Subtext0
+BORDER = "#bcc0cc"  # Surface1
+SELECT = "#e6e9ef"  # Mantle
+SURFACE = "#ccd0da"  # Surface0
 CREAM_TEXT = "#eff1f5"  # Base
 
 
@@ -49,9 +46,6 @@ class MainWindow(tk.Tk):
         self._build_ui()
         self._start_session()
 
-    # ------------------------------------------------------------------
-    # Budowa interfejsu
-    # ------------------------------------------------------------------
     def _build_style(self) -> None:
         style = ttk.Style(self)
         try:
@@ -321,9 +315,6 @@ class MainWindow(tk.Tk):
         )
         self.status_text.pack(fill="both", expand=True)
 
-    # ------------------------------------------------------------------
-    # Sterowanie sesją
-    # ------------------------------------------------------------------
     def _start_session(self) -> None:
         self.service.start()
         self._show_next()
@@ -336,9 +327,7 @@ class MainWindow(tk.Tk):
 
         question = self.service.current_question()
         if not question:
-            self._show_error(
-                "Brak pytania i brak wyniku. Sprawdź bazę wiedzy CLIPS."
-            )
+            self._show_error("Brak pytania i brak wyniku. Sprawdź bazę wiedzy CLIPS.")
             return
 
         qid = question["qid"]
@@ -355,9 +344,7 @@ class MainWindow(tk.Tk):
     def _render_question(self, data: dict) -> None:
         self._clear_options()
         self.question_label.configure(text=data["text"])
-        self.hint_label.configure(
-            text="Możesz wybrać jedną lub kilka odpowiedzi."
-        )
+        self.hint_label.configure(text="Możesz wybrać jedną lub kilka odpowiedzi.")
         self.hint_label.pack(fill="x", pady=(0, 12), before=self.options_frame)
 
         for option in data["options"]:
@@ -390,11 +377,7 @@ class MainWindow(tk.Tk):
         if not self.current_qid or not self.current_attribute:
             return
 
-        values = [
-            value
-            for value, var in self.option_vars.items()
-            if var.get()
-        ]
+        values = [value for value, var in self.option_vars.items() if var.get()]
         if not values:
             messagebox.showwarning(
                 "Brak odpowiedzi",
@@ -473,9 +456,6 @@ class MainWindow(tk.Tk):
         restart.pack(anchor="w", pady=(8, 0))
         self._update_status()
 
-    # ------------------------------------------------------------------
-    # Pomocnicze
-    # ------------------------------------------------------------------
     def _clear_options(self) -> None:
         for child in self.options_frame.winfo_children():
             child.destroy()
@@ -503,9 +483,7 @@ class MainWindow(tk.Tk):
             title = movie.get("title", candidate["id"])
             genre = movie.get("genre", "?")
             score = int(candidate["score"])
-            lines.append(
-                f"{index:>2}. {score:+4d}  {title} ({genre})"
-            )
+            lines.append(f"{index:>2}. {score:+4d}  {title} ({genre})")
         return lines
 
 
